@@ -1,4 +1,4 @@
-# nash-equilibrium-deep-learning 
+# Nash-equilibrium-deep-learning 
 # nashlab : prédiction de l'équilibre de Nash en stratégies mixtes (jeux bimatrices)
 
 Projet de Master : (I) résolution du système d'indifférence au support par optimisation, (II) prédiction par réseau de neurones,
