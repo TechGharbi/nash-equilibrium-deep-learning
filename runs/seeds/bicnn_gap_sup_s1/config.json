@@ -1,0 +1,37 @@
+{
+  "training": {
+    "model": "equi",
+    "loss": "gap_sup",
+    "lambda_sup": 0.1,
+    "tau_start": 0.05,
+    "tau_end": 0.005,
+    "epochs": 30,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "patience": 10,
+    "augment": true,
+    "device": "auto",
+    "seed": 1
+  },
+  "model": "bicnn",
+  "model_params": {
+    "shared_channels": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "branch_channels": [
+      32,
+      16,
+      16,
+      8
+    ],
+    "negative_slope": 0.01,
+    "pooling": "mean"
+  },
+  "loss": "gap_sup",
+  "n_params": 78120
+}

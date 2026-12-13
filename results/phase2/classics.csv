@@ -1,0 +1,9 @@
+game,size,n_known,n_support_enum,n_fb,n_lh,max_gap
+matching_pennies,2x2,1.0,1,1,1,1.3877787807814454e-16
+prisoners_dilemma,2x2,1.0,1,1,1,0.0
+battle_of_sexes,2x2,3.0,3,3,2,1.6653345369377348e-16
+chicken,2x2,3.0,3,2,2,1.2688263138573217e-16
+rock_paper_scissors,3x3,1.0,1,1,1,1.6653345369377348e-16
+coordination_3,3x3,7.0,7,6,3,3.3306690738754696e-16
+tp_example_3x3,3x3,1.0,1,1,1,7.401486830834377e-17
+von_stengel_3x2,3x2,,3,2,2,1.4802973661668753e-16

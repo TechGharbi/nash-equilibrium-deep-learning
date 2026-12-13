@@ -1,0 +1,10 @@
+tier,dist,games,degenerate_frac,complete_frac,mean_n_eq
+seen,covariant,4000.0,0.0,1.0,2.573
+seen,normal,4000.0,0.0,1.0,1.872
+seen,poisson,4000.0,0.22975,0.77025,2.144
+seen,uniform,4000.0,0.0,1.0,1.9365
+unseen_dist,coordination,640.0,0.0,1.0,3.609375
+unseen_dist,covariant_neg,640.0,0.0,1.0,1.325
+unseen_dist,covariant_pos,640.0,0.0,1.0,3.446875
+unseen_dist,integer,640.0,0.525,0.475,2.7421875
+unseen_dist,zero_sum,640.0,0.0,1.0,1.0

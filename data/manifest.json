@@ -1,0 +1,305 @@
+{
+  "shards": {
+    "known/2x2": {
+      "games": 11,
+      "removed_duplicates": 0
+    },
+    "known/3x3": {
+      "games": 10,
+      "removed_duplicates": 0
+    },
+    "known/3x2": {
+      "games": 1,
+      "removed_duplicates": 0
+    },
+    "known/5x5": {
+      "games": 7,
+      "removed_duplicates": 0
+    },
+    "known/4x4": {
+      "games": 6,
+      "removed_duplicates": 0
+    },
+    "known/6x6": {
+      "games": 6,
+      "removed_duplicates": 0
+    },
+    "seen/2x2": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/2x3": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/2x4": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/2x6": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/3x2": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/3x3": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/3x4": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/3x6": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/4x2": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/4x3": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/4x4": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/4x6": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/6x2": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/6x3": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/6x4": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "seen/6x6": {
+      "games": 1000,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/5x5": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/5x2": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/2x5": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/5x3": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/3x5": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/5x4": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/4x5": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/5x6": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_interp/6x5": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_extrap/7x7": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_extrap/8x8": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_extrap/10x10": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_extrap/6x9": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_extrap/9x6": {
+      "games": 100,
+      "removed_duplicates": 0
+    },
+    "unseen_large/15x15": {
+      "games": 40,
+      "removed_duplicates": 0
+    },
+    "unseen_large/20x20": {
+      "games": 40,
+      "removed_duplicates": 0
+    },
+    "unseen_large/30x30": {
+      "games": 40,
+      "removed_duplicates": 0
+    },
+    "unseen_large/40x40": {
+      "games": 40,
+      "removed_duplicates": 0
+    },
+    "unseen_large/20x30": {
+      "games": 40,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/2x2": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/2x3": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/2x4": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/2x6": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/3x2": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/3x3": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/3x4": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/3x6": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/4x2": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/4x3": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/4x4": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/4x6": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/6x2": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/6x3": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/6x4": {
+      "games": 200,
+      "removed_duplicates": 0
+    },
+    "unseen_dist/6x6": {
+      "games": 200,
+      "removed_duplicates": 0
+    }
+  },
+  "seed": 2026,
+  "distributions": [
+    {
+      "tag": "uniform",
+      "name": "uniform",
+      "params": null
+    },
+    {
+      "tag": "normal",
+      "name": "normal",
+      "params": null
+    },
+    {
+      "tag": "poisson",
+      "name": "poisson",
+      "params": null
+    },
+    {
+      "tag": "covariant",
+      "name": "covariant",
+      "params": null
+    },
+    {
+      "tag": "zero_sum",
+      "name": "zero_sum",
+      "params": null
+    },
+    {
+      "tag": "coordination",
+      "name": "coordination",
+      "params": null
+    },
+    {
+      "tag": "integer",
+      "name": "integer",
+      "params": null
+    },
+    {
+      "tag": "covariant_neg",
+      "name": "covariant",
+      "params": {
+        "rho": -0.5
+      }
+    },
+    {
+      "tag": "covariant_pos",
+      "name": "covariant",
+      "params": {
+        "rho": 0.9
+      }
+    },
+    {
+      "tag": "known",
+      "name": "known",
+      "params": null
+    }
+  ],
+  "provenance": [
+    "support_enum",
+    "fb",
+    "lh",
+    "analytic"
+  ],
+  "split_names": [
+    "train",
+    "val",
+    "test"
+  ],
+  "fractions": {
+    "train": 0.8,
+    "val": 0.1,
+    "test": 0.1
+  }
+}

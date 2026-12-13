@@ -1,0 +1,6 @@
+# Jeu bimatriciel : 1re ligne = m n (stratégies de J1 et de J2)
+# puis m lignes de n paires "gainJ1,gainJ2" (fractions permises : 1/2)
+3 3
+1,1  0,2  0,4
+0,2  5,0  1,6
+0,2  1,1  2,1

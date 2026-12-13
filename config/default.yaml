@@ -1,0 +1,68 @@
+# Configuration Phase 2 - aucune valeur codée en dur dans les modules.
+tolerances:
+  residual: 1.0e-9        # résidu max d'un système d'indifférence (jeu normalisé dans [0,1])
+  out_of_support: 1.0e-9  # tolérance sur les conditions hors support
+  nash_gap: 1.0e-7        # fenêtre d'acceptation d'un équilibre (écart de Nash normalisé)
+  dedupe: 1.0e-6          # deux équilibres plus proches que ça sont identiques
+support_enumeration:
+  mode: equal             # "equal" (|I|=|J|, jeux non dégénérés) ou "all" (tous supports)
+  method: bvls            # "bvls" (optimisation sous bornes) ou "direct" (algèbre linéaire)
+  max_supports: 2000000
+fischer_burmeister:
+  n_starts: 30
+  residual_tol: 1.0e-10
+generator:
+  # Les paramètres suivent la thèse (p.43 : N(50,25) = moyenne 50, variance 25 -> écart-type 5)
+  uniform:   {low: 0.0, high: 100.0}
+  normal:    {mean: 50.0, std: 5.0}
+  poisson:   {lam: 50.0}
+  integer:   {low: 0, high: 9}
+  covariant: {rho: 0.5}
+seed: 2026
+
+dataset:
+  root: data
+  fractions: {train: 0.8, val: 0.1, test: 0.1}
+  max_equilibria: 64                      # K : équilibres stockés par jeu (padding + masque)
+  complete_enumeration_max_supports: 5000 # en dessous : énumération complète (liste exhaustive)
+  lh_labels_large: 4                      # étiquettes Lemke-Howson pour les jeux avec m+n > 20
+  train_distributions: [uniform, normal, poisson, covariant]
+  unseen_distributions:                   # réservées à la robustesse (jamais vues à l'entraînement)
+    - {tag: zero_sum,       name: zero_sum}
+    - {tag: coordination,   name: coordination}
+    - {tag: integer,        name: integer}
+    - {tag: covariant_neg,  name: covariant, params: {rho: -0.5}}
+    - {tag: covariant_pos,  name: covariant, params: {rho: 0.9}}
+  tiers:
+    seen:          {distributions: train,  grid: [2, 3, 4, 6], games_per_cell: 250, splits: stratified}
+    unseen_interp: {distributions: train,  list: [[5,5],[5,2],[2,5],[5,3],[3,5],[5,4],[4,5],[5,6],[6,5]], games_per_cell: 25, splits: test_only}
+    unseen_extrap: {distributions: train,  list: [[7,7],[8,8],[10,10],[6,9],[9,6]], games_per_cell: 25, splits: test_only}
+    unseen_large:  {distributions: train,  list: [[15,15],[20,20],[30,30],[40,40],[20,30]], games_per_cell: 10, splits: test_only}
+    unseen_dist:   {distributions: unseen, grid: [2, 3, 4, 6], games_per_cell: 40, splits: test_only}
+    known:         {distributions: known,  special: true, splits: test_only}
+
+model:
+  bicnn:                     # réplique du modèle de la thèse (Table 3.1, p.44)
+    shared_channels: [8, 16, 32, 64]
+    branch_channels: [32, 16, 16, 8]
+    negative_slope: 0.01
+    pooling: mean            # la thèse ne précise pas l'opérateur de pooling : moyenne (hypothèse)
+  equi:                      # modèle proposé : équivariant aux permutations des stratégies
+    width: 64
+    trunk_layers: 3
+    branch_layers: 2
+training:
+  model: equi                # equi | bicnn
+  loss: gap_sup              # gap | gap_sup | value (value = perte de la thèse, Eq. 3.8, p.37)
+  lambda_sup: 0.1            # poids de la perte supervisée (jeux à liste complète uniquement)
+  tau_start: 0.05            # température du max lissé (logsumexp), décroissance géométrique
+  tau_end: 0.005
+  epochs: 40
+  batch_size: 64
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  patience: 10
+  augment: true              # permutations aléatoires des stratégies
+  device: auto               # auto | cpu | cuda
+  seed: 2026
