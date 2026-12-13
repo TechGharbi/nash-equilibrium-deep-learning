@@ -1,4 +1,5 @@
-"""Interface Streamlit : lancer avec  `streamlit run scripts/app.py`  (nécessite streamlit + torch)."""
+"""NASH AI LAB - interface Streamlit : `streamlit run scripts/app.py` (streamlit + torch + plotly).
+Toute la logique scientifique est dans nashlab.app.service (inchangée) ; ce fichier ne fait que la présentation."""
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -10,11 +11,13 @@ import numpy as np                                    # noqa: E402
 import pandas as pd                                   # noqa: E402
 import streamlit as st                                # noqa: E402
 
-from nashlab.app import plots, service                # noqa: E402
+from nashlab.app import charts, service, theme        # noqa: E402
 from nashlab.core.payoffs import expected_payoffs     # noqa: E402
 from nashlab.games.generator import DISTRIBUTIONS     # noqa: E402
+from nashlab.models import count_parameters           # noqa: E402
 
-st.set_page_config(page_title="Équilibre de Nash en stratégies mixtes", layout="wide")
+st.set_page_config(page_title="NASH AI LAB", page_icon="◈", layout="wide", initial_sidebar_state="expanded")
+theme.inject_css()
 
 
 def frac(v):
@@ -26,6 +29,19 @@ def vec(v):
     return "(" + ", ".join(frac(a) for a in v) + ")"
 
 
+def fmt_gap(v):
+    return "—" if v != v else ("< 1e-15" if v < 1e-15 else f"{v:.2e}")
+
+
+def fmt_table(t):
+    d = t.copy()
+    d["écart_Nash"] = d["écart_Nash"].map(fmt_gap)
+    d["dist_au_solveur"] = d["dist_au_solveur"].map(lambda v: "—" if v != v else f"{v:.4f}")
+    d["temps_ms"] = d["temps_ms"].map(lambda v: "—" if v != v else f"{v:.3f}")
+    d["contraintes_ok"] = d["contraintes_ok"].map(lambda v: "✓" if v else "✗")
+    return d
+
+
 @st.cache_resource
 def get_model(path):
     return service.load_checkpoint(path)
@@ -34,12 +50,11 @@ def get_model(path):
 presets, ckpts = service.preset_games(), service.find_checkpoints(ROOT / "runs")
 DEFAULT_A, DEFAULT_B = "2 0\n0 1", "1 0\n0 2"
 
-st.title("Équilibre de Nash en stratégies mixtes")
-st.caption("Solveur exact (Partie I) · réseau de neurones (Partie II) · comparaison vérifiée mathématiquement")
-
+# ----------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.header("1. Le jeu")
-    source = st.radio("Source", ["Jeu prédéfini", "Jeu aléatoire", "Saisie manuelle"], key="source")
+    st.markdown(f'<div style="display:flex;gap:.6rem;align-items:center">{theme.LOGO}<b style="letter-spacing:.14em">NASH AI LAB</b></div>', unsafe_allow_html=True)
+    st.markdown('<div class="side-title">01 · Game Configuration</div>', unsafe_allow_html=True)
+    source = st.radio("Source du jeu", ["Jeu prédéfini", "Jeu aléatoire", "Saisie manuelle"], key="source")
     if source == "Jeu prédéfini":
         game_name = st.selectbox("Jeu", list(presets), key="preset")
     elif source == "Jeu aléatoire":
@@ -51,11 +66,12 @@ with st.sidebar:
         a_text = st.text_area("Matrice A (gains de J1)", DEFAULT_A, key="A_text", height=110,
                               help="Une ligne par stratégie de J1 ; colonnes séparées par espace ou virgule ; fractions admises (1/2).")
         b_text = st.text_area("Matrice B (gains de J2)", DEFAULT_B, key="B_text", height=110)
-    st.header("2. Le réseau")
-    use_nn = st.checkbox("Prédire avec le réseau", value=bool(ckpts), disabled=not ckpts, key="use_nn")
+    st.markdown('<div class="side-title">02 · AI Configuration</div>', unsafe_allow_html=True)
+    use_nn = st.checkbox("Prédiction neuronale", value=bool(ckpts), disabled=not ckpts, key="use_nn")
     ckpt_label = st.selectbox("Modèle", list(ckpts) or ["(aucun checkpoint dans runs/)"], key="model", disabled=not ckpts)
-    do_polish = st.checkbox("Tenter le polissage (équilibre exact vérifié)", value=True, key="polish")
-    go = st.button("Résoudre et comparer", type="primary", key="go")
+    do_polish = st.checkbox("Polissage (équilibre exact vérifié)", value=True, key="polish")
+    st.markdown('<div class="side-title">03 · Action</div>', unsafe_allow_html=True)
+    go = st.button("Lancer l'analyse", type="primary", key="go", use_container_width=True)
 
 try:
     if source == "Jeu prédéfini":
@@ -65,38 +81,68 @@ try:
     else:
         A, B = service.validate_game(service.parse_matrix(a_text), service.parse_matrix(b_text))
 except ValueError as e:
+    theme.hero()
     st.error(f"Jeu invalide : {e}")
     st.stop()
 
 m, n = A.shape
-st.subheader(f"Jeu {m}×{n}")
-st.pyplot(plots.heatmaps(A, B))
+with st.sidebar:                                      # paramètres du jeu (affichage)
+    chips = [f"{m}×{n}", f"max A = {A.max():g}", f"min A = {A.min():g}"]
+    if source == "Jeu aléatoire":
+        chips += [dist_in, f"graine {seed_in}"]
+    st.markdown("".join(f'<span class="side-chip">{c}</span>' for c in chips), unsafe_allow_html=True)
+
+# ----------------------------------------------------------------- hero + matrices
+theme.hero()
+theme.section("Game Matrix Visualization")
+st.plotly_chart(charts.heatmaps(A, B), use_container_width=True, config={"displaylogo": False})
 
 if go:
     model = get_model(str(ckpts[ckpt_label])) if (use_nn and ckpts) else None
-    with st.spinner("Résolution..."):
+    with st.status("Analyse en cours…", expanded=False) as status:
+        status.update(label="Solveur exact…")
         st.session_state["cmp"] = service.compare(A, B, model, do_polish, label="Réseau")
+        st.session_state["nn_info"] = dict(label=ckpt_label, cls=type(model).__name__, params=count_parameters(model)) if model is not None else None
+        status.update(label="Analyse terminée", state="complete")
+    st.toast("Analyse terminée", icon="✅")
 cmp = st.session_state.get("cmp")
 if cmp is None or not (np.array_equal(cmp.A, A) and np.array_equal(cmp.B, B)):
-    st.info("Cliquez sur « Résoudre et comparer » dans le panneau de gauche.")
+    st.markdown('<div class="glass" style="text-align:center;margin-top:1rem">Configurez le jeu dans le panneau de gauche puis cliquez sur <b>Lancer l\'analyse</b>.</div>', unsafe_allow_html=True)
     st.stop()
 
-tab_cmp, tab_exact, tab_nn, tab_def = st.tabs(["Comparaison", "Solveur exact", "Réseau de neurones", "Définitions et limites"])
+# ----------------------------------------------------------------- tableau de bord des résultats
+table = cmp.table()
+theme.section("Results Dashboard")
+nn_row = table[table["méthode"].str.startswith("Réseau") & table["méthode"].str.contains("brut")]
+dist = float(nn_row["dist_au_solveur"].iloc[0]) if len(nn_row) else float("nan")
+if cmp.polished is not None:
+    val_txt, val_tone = (cmp.polished.status, "ok") if cmp.polished.equilibria else ("échec du polissage", "err")
+elif cmp.nn is not None:
+    val_txt, val_tone = cmp.nn.status, "violet"
+else:
+    val_txt, val_tone = cmp.solver.status, "ok"
+cards = [theme.stat_card("target", "Équilibres exacts", len(cmp.solver.equilibria), cmp.solver.note, "cyan"),
+         theme.stat_card("cpu", "Nash Gap (réseau)", fmt_gap(cmp.nn.gap(cmp.A, cmp.B)) if cmp.nn else "—", "0 = équilibre exact", "violet"),
+         theme.stat_card("shield", "Validation", val_txt, "statut du résultat réseau" if cmp.nn else "statut du solveur", val_tone),
+         theme.stat_card("timer", "Temps (solveur)", f"{cmp.solver.time_ms:.2f} ms", f"réseau : {cmp.nn.time_ms:.2f} ms" if cmp.nn else "meilleur de 2 exécutions", "cyan"),
+         theme.stat_card("ruler", "Distance au solveur", f"{dist:.4f}" if dist == dist else "—", "variation totale, au plus proche équilibre", "violet")]
+for col, c in zip(st.columns(5), cards):
+    col.markdown(c, unsafe_allow_html=True)
+
+tab_cmp, tab_exact, tab_nn, tab_def = st.tabs(["Comparison", "Exact Solver", "Neural Network", "Definitions & Limitations"])
 
 with tab_cmp:
-    table = cmp.table()
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Équilibres exacts trouvés", len(cmp.solver.equilibria))
-    if cmp.nn is not None:
-        c2.metric("Écart de Nash du réseau (brut)", f"{cmp.nn.gap(cmp.A, cmp.B):.2e}")
-        c3.metric("Après polissage", cmp.polished.status if cmp.polished else "-")
-    st.dataframe(table, use_container_width=True, hide_index=True)
-    st.pyplot(plots.profiles_figure(cmp.profiles(), m, n))
-    st.pyplot(plots.gaps_figure(table))
-    st.caption("Temps = meilleur de 2 exécutions, CPU, hors initialisation. Le réseau brut n'est PAS un équilibre exact tant qu'il n'est pas vérifié.")
+    theme.section("Exact Solver vs Neural Network vs Neural Network + Polishing")
+    st.dataframe(fmt_table(table), use_container_width=True, hide_index=True)
+    st.plotly_chart(charts.profiles(cmp.profiles(), m, n), use_container_width=True, config={"displaylogo": False})
+    c1, c2 = st.columns(2)
+    c1.plotly_chart(charts.gaps(table), use_container_width=True, config={"displaylogo": False})
+    c2.plotly_chart(charts.times(table), use_container_width=True, config={"displaylogo": False})
+    theme.note("Temps = meilleur de 2 exécutions, CPU, hors initialisation. Le réseau brut n'est PAS un équilibre exact tant qu'il n'est pas vérifié.")
 
 with tab_exact:
-    st.write(f"**{cmp.solver.name}** — {cmp.solver.note} — {cmp.solver.time_ms:.2f} ms")
+    theme.section("Exact Solver")
+    st.markdown(f"**{cmp.solver.name}** — {cmp.solver.note} — {cmp.solver.time_ms:.2f} ms")
     rows = []
     for k, (x, y) in enumerate(cmp.solver.equilibria, 1):
         u1, u2 = expected_payoffs(cmp.A, cmp.B, x, y)
@@ -105,11 +151,17 @@ with tab_exact:
     st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
 with tab_nn:
-    if cmp.nn is None:
+    theme.section("Neural Network")
+    theme.flow([("Payoff Matrices", f"A, B  ({m}×{n}), normalisées dans [0, 1]"), ("Neural Network", "passe avant + softmax"),
+                ("Predicted Strategies", "x (J1) et y (J2)"), ("Nash Validation", "écart de Nash mesuré · polissage")])
+    info = st.session_state.get("nn_info")
+    if cmp.nn is None or info is None:
         st.info("Réseau non utilisé (case décochée ou aucun checkpoint).")
     else:
+        st.markdown(f'<div class="glass"><b>Modèle sélectionné</b> : {info["label"]}<br>Classe : <code>{info["cls"]}</code> · {info["params"]:,} paramètres entraînables<br>'
+                    f'Entrées : A et B (2 canaux, {m}×{n}) · Sorties : x ∈ Δ{m}, y ∈ Δ{n} (softmax)</div>'.replace(",", " "), unsafe_allow_html=True)
         x, y = cmp.nn.equilibria[0]
-        st.write(f"**Prédiction brute** ({cmp.nn.status}) — {cmp.nn.time_ms:.2f} ms")
+        st.markdown(f"**Prédiction brute** ({cmp.nn.status}) — {cmp.nn.time_ms:.2f} ms")
         st.code(f"σ1 = {vec(x)}\nσ2 = {vec(y)}\nécart de Nash normalisé = {cmp.nn.gap(cmp.A, cmp.B):.3e}")
         if cmp.polished is not None:
             if cmp.polished.equilibria:
@@ -117,10 +169,10 @@ with tab_nn:
                 st.success(f"Polissage réussi : équilibre exact vérifié ({cmp.polished.time_ms:.2f} ms au total)")
                 st.code(f"σ1 = {vec(px)}\nσ2 = {vec(py)}")
             else:
-                st.warning("Polissage impossible : aucun équilibre exact n'a été trouvé près de la prédiction. "
-                           "La prédiction brute reste une approximation.")
+                st.warning("Polissage impossible : aucun équilibre exact n'a été trouvé près de la prédiction. La prédiction brute reste une approximation.")
 
 with tab_def:
+    theme.section("Definitions & Limitations")
     st.markdown("""
 **Équilibre de Nash** : chaque joueur joue une meilleure réponse à l'autre. **Écart de Nash** (normalisé par l'étendue des gains) :
 `max( max_i (Ay)_i − xᵀAy , max_j (Bᵀx)_j − xᵀBy )` ; il vaut 0 si et seulement si (x, y) est un équilibre.
