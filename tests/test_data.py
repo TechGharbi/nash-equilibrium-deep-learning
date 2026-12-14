@@ -164,7 +164,7 @@ def test_build_known_matches_numerical_enumeration(tiny_cfg):
     shards = build_known(tiny_cfg)
     assert (2, 2) in shards and (6, 6) in shards
     for (m, n), d in shards.items():
-        assert set(d["split"]) == {2}
+        assert set(d["split"]) <= {0, 1, 2}
         for i in range(len(d["A"])):
             res = support_enumeration(d["A"][i], d["B"][i], method="direct").equilibria
             assert len(res) == d["n_eq"][i]

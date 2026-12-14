@@ -13,7 +13,7 @@ from ..games.generator import generate_game
 from ..games.known import known_games
 from ..solvers import support_enumeration
 from .labeling import label_game, is_degenerate, sort_equilibria, PROVENANCE, SUPPORT_ENUM, ANALYTIC
-from .splits import fingerprint, stratified_split, TEST
+from .splits import fingerprint, stratified_split, TEST, TRAIN, VAL
 from .storage import save_shard, shard_path, write_manifest, read_manifest
 
 TIER_IDS = {"seen": 0, "unseen_interp": 1, "unseen_extrap": 2, "unseen_large": 3, "unseen_dist": 4, "known": 5}
@@ -90,10 +90,28 @@ def build_shard(cfg, tier, m, n):
     return _assemble(records, m, n, split), removed
 
 
+def known_split_code(name, m, n, ks):
+    """Code de split (TRAIN/VAL/TEST) d'un jeu connu, selon cfg['dataset']['known_split'].
+    Règle déterministe : les tailles tenues à l'écart et les classiques de démonstration restent en TEST."""
+    if m in ks["held_out_sizes"] or n in ks["held_out_sizes"]:
+        return TEST
+    if name in ks["train_names"]:
+        return TRAIN
+    if name.startswith(ks["diag_prefix"]):
+        k = int(name.rsplit("_", 1)[1])
+        if k < ks["train_draws"]:
+            return TRAIN
+        if k < ks["train_draws"] + ks["val_draws"]:
+            return VAL
+    return TEST
+
+
 def build_known(cfg):
-    """Shards du palier 'known' (équilibres analytiques), un par taille. Retourne {(m,n): arrays}."""
+    """Shards du palier 'known' (équilibres analytiques), un par taille. Retourne {(m,n): arrays}.
+    Une partie des jeux connus va en train/val (exigence du sujet), le reste en test."""
     table = distribution_table(cfg)
     did = [t["tag"] for t in table].index("known")
+    ks = cfg["dataset"]["known_split"]
     rng = np.random.default_rng(np.random.SeedSequence(cfg["seed"], spawn_key=(TIER_IDS["known"],)))
     by_size = {}
     for item in known_games(rng):
@@ -109,7 +127,8 @@ def build_known(cfg):
     out = {}
     for (m, n), items in by_size.items():
         recs = [_record(A, B, lab, did, i, name) for i, (A, B, lab, name) in enumerate(items)]
-        out[(m, n)] = _assemble(recs, m, n, np.full(len(recs), TEST))
+        split = [known_split_code(name, m, n, ks) for (_, _, _, name) in items]
+        out[(m, n)] = _assemble(recs, m, n, split)
     return out
 
 
@@ -129,7 +148,7 @@ def build_dataset(cfg, root, tiers, max_seconds=240.0, log=print):
     t0, entries, status = time.time(), {}, "complete"
     for tier in tiers:
         spec = cfg["dataset"]["tiers"][tier]
-        if time.time() - t0 > max_seconds:
+        if time.time() - t0 >= max_seconds:
             status = "partial"; break
         if tier == "known":
             t = time.time()
@@ -141,7 +160,7 @@ def build_dataset(cfg, root, tiers, max_seconds=240.0, log=print):
         for (m, n) in tier_sizes(spec):
             if shard_path(root, tier, m, n).exists():
                 continue
-            if time.time() - t0 > max_seconds:
+            if time.time() - t0 >= max_seconds:
                 status = "partial"; break
             t = time.time()
             arrays, removed = build_shard(cfg, tier, m, n)

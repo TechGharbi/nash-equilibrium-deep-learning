@@ -26,6 +26,7 @@ from nashlab.games.generator import generate_game                               
 from nashlab.solvers import fischer_burmeister, lemke_howson, support_enumeration, count_supports  # noqa: E402
 from nashlab.solvers.polish import polish                                        # noqa: E402
 from nashlab.training.checkpoint import load_model                               # noqa: E402
+from nashlab.data.splits import SPLIT_NAMES                                      # noqa: E402
 
 OUT = ROOT / "results" / "phase5"
 PG = OUT / "pergame"
@@ -203,8 +204,8 @@ def cmd_report(cfg):
             if name.startswith("diag_coordination") or name == "":
                 continue
             p = polish(d["A"][i], d["B"][i], x[i], y[i])
-            rows.append(dict(jeu=name, x_pred=np.round(x[i], 3).tolist(), y_pred=np.round(y[i], 3).tolist(), gap_brut=g[i],
-                             poli_exact=p is not None))
+            rows.append(dict(jeu=name, split=SPLIT_NAMES[int(d["split"][i])], x_pred=np.round(x[i], 3).tolist(),
+                             y_pred=np.round(y[i], 3).tolist(), gap_brut=g[i], poli_exact=p is not None))
     cl = pd.DataFrame(rows); cl.to_csv(OUT / "classics_predictions.csv", index=False)
     print(f"\n=== jeux classiques (prédiction brute) ===\n{md(cl, '{:.5f}')}")
 

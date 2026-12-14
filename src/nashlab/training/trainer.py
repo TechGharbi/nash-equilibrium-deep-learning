@@ -46,8 +46,15 @@ def train(cfg, root, run_dir, model_name=None, loss_mode=None, max_seconds=None,
     run_dir = Path(run_dir); run_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(tc["seed"]); rng = np.random.default_rng(tc["seed"])
     device = resolve_device(tc["device"])
-    train_ds = BucketedDataset(root, train_tier, "train")
-    val_ds = BucketedDataset(root, train_tier, "val")
+    
+    tiers = [train_tier] + (["known"] if tc.get("use_known", True) and train_tier == "seen" else [])
+    repeat = {"known": tc.get("known_repeat", 20)}
+    train_ds = BucketedDataset(root, tiers, "train", repeat=repeat)
+    val_ds = BucketedDataset(root, tiers, "val")
+    n_known = train_ds.count("known") if "known" in tiers else 0
+    if "known" in tiers and n_known == 0:
+        log("ATTENTION : aucun jeu connu en train (reconstruire : make_dataset.py --tiers known)")
+    
     params = copy.deepcopy(cfg["model"][model_name])
     model = build_model(model_name, params).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
@@ -64,10 +71,11 @@ def train(cfg, root, run_dir, model_name=None, loss_mode=None, max_seconds=None,
         log(f"reprise à l'époque {start}")
     (run_dir / "config.json").write_text(json.dumps({"training": tc, "model": model_name, "model_params": params,
                                                     "loss": loss_mode, "n_params": count_parameters(model)}, indent=2))
-    log(f"{model_name} ({count_parameters(model):,} paramètres) | perte {loss_mode} | {len(train_ds)} jeux train | {device}")
+    log(f"{model_name} ({count_parameters(model):,} paramètres) | perte {loss_mode} | {len(train_ds)} jeux train "
+        f"(dont {n_known} jeux connus x{repeat['known']}) | {device}")
     t0, status = time.time(), "complete"
     for epoch in range(start, tc["epochs"]):
-        if max_seconds is not None and time.time() - t0 > max_seconds:
+        if max_seconds is not None and time.time() - t0 >= max_seconds:
             status = "partial"; break
         te = time.time()
         tau = tau_schedule(epoch, tc["epochs"], tc["tau_start"], tc["tau_end"])

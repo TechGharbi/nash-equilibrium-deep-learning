@@ -6,6 +6,8 @@
     "tau_start": 0.05,
     "tau_end": 0.005,
     "epochs": 30,
+    "use_known": true,
+    "known_repeat": 20,
     "batch_size": 64,
     "lr": 0.001,
     "weight_decay": 0.0001,

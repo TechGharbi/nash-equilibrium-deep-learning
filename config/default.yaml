@@ -26,6 +26,14 @@ dataset:
   max_equilibria: 64                      # K : équilibres stockés par jeu (padding + masque)
   complete_enumeration_max_supports: 5000 # en dessous : énumération complète (liste exhaustive)
   lh_labels_large: 4                      # étiquettes Lemke-Howson pour les jeux avec m+n > 20
+
+  known_split:                            # intégration des jeux connus dans l'apprentissage
+    train_names: [prisoners_dilemma, chicken, coordination_3, stag_hunt, cyclic_zero_sum_3]
+    diag_prefix: diag_coordination_
+    train_draws: 4                        # tirages k = 0..3 -> train
+    val_draws: 1                          # tirage k = 4 -> val ; k = 5 -> test
+    held_out_sizes: [5]                   # taille 5 jamais vue : tout reste en test
+
   train_distributions: [uniform, normal, poisson, covariant]
   unseen_distributions:                   # réservées à la robustesse (jamais vues à l'entraînement)
     - {tag: zero_sum,       name: zero_sum}
@@ -39,7 +47,7 @@ dataset:
     unseen_extrap: {distributions: train,  list: [[7,7],[8,8],[10,10],[6,9],[9,6]], games_per_cell: 25, splits: test_only}
     unseen_large:  {distributions: train,  list: [[15,15],[20,20],[30,30],[40,40],[20,30]], games_per_cell: 10, splits: test_only}
     unseen_dist:   {distributions: unseen, grid: [2, 3, 4, 6], games_per_cell: 40, splits: test_only}
-    known:         {distributions: known,  special: true, splits: test_only}
+    known:         {distributions: known,  special: true, splits: known_rule}
 
 model:
   bicnn:                     # réplique du modèle de la thèse (Table 3.1, p.44)
@@ -57,7 +65,9 @@ training:
   lambda_sup: 0.1            # poids de la perte supervisée (jeux à liste complète uniquement)
   tau_start: 0.05            # température du max lissé (logsumexp), décroissance géométrique
   tau_end: 0.005
-  epochs: 40
+  epochs: 30                 # (aligné sur le rapport)
+  use_known: true            # ajoute les jeux connus (split train) à l'apprentissage
+  known_repeat: 20           # sur-échantillonnage (peu de jeux connus ; permutations aléatoires en plus)
   batch_size: 64
   lr: 1.0e-3
   weight_decay: 1.0e-4
