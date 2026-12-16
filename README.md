@@ -15,7 +15,7 @@ Kaggle : ajouter `nash_project.zip` comme Dataset, copier le dossier dans `/kagg
 Le GPU est utilisé automatiquement par `scripts/train.py` ; `scripts/run_phase5.py timing --device cuda` mesure les temps d'inférence sur GPU.
 
 <p align="center">
-  <img src="docs/figures/interface_app.png" alt="Image du app" width="800">
+  <img src="docs/figures/interface_app.png" alt="Image du app">
 </p>
 
 ## Reproduction complète
