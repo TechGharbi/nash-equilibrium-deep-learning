@@ -14,6 +14,10 @@ python scripts/solve_game.py --game battle_of_sexes   # même comparaison en lig
 Kaggle : ajouter `nash_project.zip` comme Dataset, copier le dossier dans `/kaggle/working`, puis lancer les scripts avec `!python`.
 Le GPU est utilisé automatiquement par `scripts/train.py` ; `scripts/run_phase5.py timing --device cuda` mesure les temps d'inférence sur GPU.
 
+<p align="center">
+  <img src="docs/figures/interface_app.png" alt="Image du app" width="600">
+</p>
+
 ## Reproduction complète
 ```
 python scripts/make_dataset.py                        # dataset (résumable : relancer jusqu'à « status: complete »)
